@@ -1,0 +1,21 @@
+// Catálogo de recursos que uma suíte pode ter (seção 4.3).
+// A chave é o que aparece em `requisitos` das cartas/instruções/sugestões.
+// Para adicionar um recurso novo basta incluir aqui — o painel monta os
+// toggles a partir desta lista.
+export const RECURSOS = [
+  { chave: 'banheira', rotulo: 'Banheira' },
+  { chave: 'hidromassagem', rotulo: 'Hidromassagem' },
+  { chave: 'sauna', rotulo: 'Sauna' },
+  { chave: 'piscina', rotulo: 'Piscina' },
+  { chave: 'cadeira_erotica', rotulo: 'Cadeira erótica' },
+  { chave: 'pole_dance', rotulo: 'Pole dance' },
+  { chave: 'espelho_teto', rotulo: 'Espelho no teto' },
+  { chave: 'tv_smart', rotulo: 'TV smart' },
+  { chave: 'tablet', rotulo: 'Tablet' },
+  { chave: 'som_bluetooth', rotulo: 'Som Bluetooth' },
+  { chave: 'luz_rgb', rotulo: 'Luz RGB' },
+  { chave: 'frigobar', rotulo: 'Frigobar' },
+  { chave: 'garagem_privativa', rotulo: 'Garagem privativa' },
+]
+
+export const CATEGORIAS = ['standard', 'luxo', 'premium', 'suite_master']
