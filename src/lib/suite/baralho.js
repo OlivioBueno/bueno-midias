@@ -1,73 +1,90 @@
+import { atendeRequisitos, filtrarPorRecursos } from './recursos'
+
 // ─────────────────────────────────────────────────────────────
 // Baralho do jogo.
+//
+// Conteúdo revisado a partir da planilha de aprovação do cliente
+// ("Cartas do Jogo", 49 cartas propostas). IDs seguem os da planilha
+// (C001–C049). Removidas: C013 e C027 (STATUS = Remover). Ajustadas
+// conforme o comentário do cliente: C010, C038, C041, C042.
+//
+// Duas pendências do cliente ainda em aberto (marcadas abaixo com TODO
+// porque a resposta muda o texto da carta, e inventar a resposta seria
+// pior que deixar como está):
+//   - C017: pediu para esclarecer se "lugar mais inusitado" é lugar do
+//     corpo ou lugar físico.
+//   - C034 vs C026: o cliente comentou "essa não repetiu?" — são
+//     parecidas (vendar os olhos e conduzir), mas o cliente aprovou as
+//     duas sem decidir se quer remover uma.
 //
 // Cada carta tem `requisitos`: lista de recursos que a suíte precisa ter
 // para a carta aparecer. Lista vazia = aparece em qualquer suíte.
 //
 // A spec pede pelo menos 60% do baralho sem requisitos, para que uma
 // suíte simples nunca fique sem cartas. O teste em
-// `assertBaralhoSaudavel()` trava o build se essa proporção cair.
-//
-// ⚠️ Conteúdo provisório: os textos definitivos são do cliente
-// (seção 14 da especificação). A estrutura é que importa aqui.
+// `proporcaoGenerica()` avisa no console se essa proporção cair.
 // ─────────────────────────────────────────────────────────────
 
-export const NIVEIS = ['leve', 'medio', 'quente']
+export const NIVEIS = ['leve', 'medio', 'picante']
 
 export const BARALHO = [
-  // ── sem requisitos (valem em qualquer suíte) ──────────────
+  // ── Conexão / Verdade / Ação / Desafio — sem requisitos ───
   { id: 'c001', nivel: 'leve', texto: 'Olhem nos olhos um do outro por 30 segundos, sem falar nada.', requisitos: [] },
-  { id: 'c002', nivel: 'leve', texto: 'Diga três coisas que te atraíram na primeira vez que se viram.', requisitos: [] },
-  { id: 'c003', nivel: 'leve', texto: 'Massagem nas mãos por 2 minutos. Sem pressa.', requisitos: [] },
-  { id: 'c004', nivel: 'leve', texto: 'Um abraço longo, respirando no mesmo ritmo.', requisitos: [] },
-  { id: 'c005', nivel: 'leve', texto: 'Conte um lugar onde você sempre quis ir a dois.', requisitos: [] },
-  { id: 'c006', nivel: 'leve', texto: 'Beijo de 10 segundos. Conte devagar.', requisitos: [] },
-  { id: 'c007', nivel: 'leve', texto: 'Elogie uma parte do corpo do outro que ele(a) não costuma ouvir elogio.', requisitos: [] },
-  { id: 'c008', nivel: 'leve', texto: 'Descrevam, cada um, o melhor encontro que já tiveram juntos.', requisitos: [] },
-  { id: 'c009', nivel: 'medio', texto: 'Sussurre no ouvido do outro o que você mais quer agora.', requisitos: [] },
-  { id: 'c010', nivel: 'medio', texto: 'Beijo no pescoço por 30 segundos.', requisitos: [] },
-  { id: 'c011', nivel: 'medio', texto: 'Tire uma peça de roupa do outro. Sem pressa.', requisitos: [] },
-  { id: 'c012', nivel: 'medio', texto: 'Massagem nas costas por 3 minutos.', requisitos: [] },
-  { id: 'c013', nivel: 'medio', texto: 'Conte uma fantasia que nunca contou.', requisitos: [] },
-  { id: 'c014', nivel: 'medio', texto: 'Guie a mão do outro para onde você quer ser tocado(a).', requisitos: [] },
-  { id: 'c015', nivel: 'medio', texto: 'Um de vocês fecha os olhos. O outro decide o próximo minuto.', requisitos: [] },
-  { id: 'c016', nivel: 'medio', texto: 'Beijo demorado, com as mãos no rosto do outro.', requisitos: [] },
-  { id: 'c017', nivel: 'medio', texto: 'Dancem juntos, mesmo sem música.', requisitos: [] },
-  { id: 'c018', nivel: 'quente', texto: 'Cinco minutos em que só um comanda. O outro só aproveita.', requisitos: [] },
-  { id: 'c019', nivel: 'quente', texto: 'Beijem cada parte do corpo do outro, de cima para baixo.', requisitos: [] },
-  { id: 'c020', nivel: 'quente', texto: 'Sem roupa, abraçados, por três minutos antes de qualquer coisa.', requisitos: [] },
-  { id: 'c021', nivel: 'quente', texto: 'Contem, em voz alta, o que querem que aconteça a seguir.', requisitos: [] },
-  { id: 'c022', nivel: 'quente', texto: 'O próximo passo é escolha de quem tirou esta carta.', requisitos: [] },
-  { id: 'c023', nivel: 'quente', texto: 'Dez minutos sem pressa nenhuma. O relógio não existe agora.', requisitos: [] },
-  { id: 'c024', nivel: 'leve', texto: 'Tirem uma foto juntos. Só de vocês, só para vocês.', requisitos: [] },
-  { id: 'c025', nivel: 'leve', texto: 'Cada um diz uma coisa que quer repetir na próxima vez que vierem.', requisitos: [] },
-  { id: 'c026', nivel: 'medio', texto: 'Vendem os olhos de quem tirou a carta pelos próximos dois minutos.', requisitos: [] },
+  { id: 'c002', nivel: 'leve', texto: 'Diga três coisas que você achou irresistível na outra pessoa hoje.', requisitos: [] },
+  { id: 'c003', nivel: 'leve', texto: 'Conte qual foi o momento exato em que você percebeu que estava a fim.', requisitos: [] },
+  { id: 'c004', nivel: 'leve', texto: 'Descreva o primeiro beijo de vocês com o máximo de detalhes que conseguir lembrar.', requisitos: [] },
+  { id: 'c005', nivel: 'leve', texto: 'Diga uma coisa que você sempre pensou e nunca elogiou em voz alta.', requisitos: [] },
+  { id: 'c006', nivel: 'leve', texto: 'Cada um conta a melhor lembrança que tem do último mês juntos.', requisitos: [] },
+  { id: 'c007', nivel: 'leve', texto: 'Qual foi a coisa mais corajosa que você já fez por alguém?', requisitos: [] },
+  { id: 'c008', nivel: 'leve', texto: 'Se pudesse repetir um dia da vida de vocês dois, qual seria?', requisitos: [] },
+  { id: 'c009', nivel: 'leve', texto: 'Qual mania da outra pessoa você acha graça mas nunca admitiu?', requisitos: [] },
+  { id: 'c010', nivel: 'leve', texto: 'Massagem nos ombros por 3 minutos. Sem pressa.', requisitos: [] },
+  { id: 'c011', nivel: 'leve', texto: 'Escolha uma música que lembra vocês dois e coloque para tocar agora.', requisitos: [] },
+  { id: 'c012', nivel: 'leve', texto: 'Façam um brinde. Cada um diz um motivo para comemorar hoje.', requisitos: [] },
+  // C013 removida (STATUS = Remover — "sem juntar provas contra você mesmo")
+  { id: 'c014', nivel: 'leve', texto: 'Fiquem 2 minutos sem falar. Só se comuniquem por gestos e olhares.', requisitos: [] },
+  { id: 'c015', nivel: 'medio', texto: 'Sussurre no ouvido da outra pessoa algo que você gostaria que acontecesse depois.', requisitos: [] },
+  { id: 'c016', nivel: 'medio', texto: 'Descreva em voz alta o que mais te atrai no corpo da outra pessoa.', requisitos: [] },
+  // TODO (pendência do cliente): confirmar se é "lugar do corpo" ou lugar físico antes de publicar.
+  { id: 'c017', nivel: 'medio', texto: 'Qual foi o lugar mais inusitado em que você já quis beijar alguém?', requisitos: [] },
+  { id: 'c018', nivel: 'medio', texto: 'Conte uma fantasia sua que a outra pessoa ainda não conhece.', requisitos: [] },
+  { id: 'c019', nivel: 'medio', texto: 'O que a outra pessoa faz que te desmonta na hora?', requisitos: [] },
+  { id: 'c020', nivel: 'medio', texto: 'Beije a outra pessoa em três lugares diferentes. Sem repetir.', requisitos: [] },
+  { id: 'c021', nivel: 'medio', texto: 'Dancem uma música lenta, bem colados, até ela acabar.', requisitos: [] },
+  { id: 'c022', nivel: 'medio', texto: 'Massagem nas costas com creme ou óleo por 3 minutos.', requisitos: [] },
+  { id: 'c023', nivel: 'medio', texto: 'Escolha uma peça de roupa para a outra pessoa tirar.', requisitos: [] },
+  { id: 'c024', nivel: 'medio', texto: 'Beije lentamente onde a outra pessoa apontar.', requisitos: [] },
+  { id: 'c025', nivel: 'medio', texto: 'Fiquem 1 minuto sem poder encostar um no outro. Só olhar.', requisitos: [] },
+  // TODO (pendência do cliente): possível duplicidade com C034 — cliente comentou "essa não repetiu?" sem decidir.
+  { id: 'c026', nivel: 'medio', texto: 'Vendem os olhos da outra pessoa e conduzam ela pela suíte por 2 minutos.', requisitos: [] },
+  // C027 removida (STATUS = Remover — a suíte não tem cores de luz diferentes, só intensidades)
+  { id: 'c028', nivel: 'picante', texto: 'Uma peça de roupa a menos. Para os dois.', requisitos: [] },
+  { id: 'c029', nivel: 'picante', texto: 'Beijo demorado, contando até 30 mentalmente. Sem interromper.', requisitos: [] },
+  { id: 'c030', nivel: 'picante', texto: 'Cinco minutos de preliminares. Sem pressa e sem pular etapas.', requisitos: [] },
+  { id: 'c031', nivel: 'picante', texto: 'Diga em voz alta o que você quer que aconteça a seguir.', requisitos: [] },
+  { id: 'c032', nivel: 'picante', texto: 'Quem tirou a carta comanda. A outra pessoa obedece pelos próximos 3 minutos.', requisitos: [] },
+  { id: 'c033', nivel: 'picante', texto: 'Troquem o comando. Quem estava no controle passa a obedecer.', requisitos: [] },
+  { id: 'c034', nivel: 'picante', texto: 'Deixe a outra pessoa te guiar de olhos fechados por 2 minutos.', requisitos: [] },
+  { id: 'c035', nivel: 'picante', texto: 'Escolham juntos uma fantasia para realizar ainda hoje.', requisitos: [] },
+  { id: 'c036', nivel: 'picante', texto: 'O que você sempre quis pedir e nunca teve coragem?', requisitos: [] },
+  { id: 'c037', nivel: 'picante', texto: 'Qual foi a vez mais marcante de vocês dois? Conte do seu ponto de vista.', requisitos: [] },
 
-  // ── com requisitos (dependem da suíte) ────────────────────
-  { id: 'c101', nivel: 'medio', texto: 'Encham a banheira e entrem juntos.', requisitos: ['banheira'] },
-  { id: 'c102', nivel: 'medio', texto: 'Na banheira: massagem nos ombros de quem está na frente.', requisitos: ['banheira'] },
-  { id: 'c103', nivel: 'quente', texto: 'Liguem a hidro e fiquem ali até a carta seguinte.', requisitos: ['hidromassagem'] },
-  { id: 'c104', nivel: 'quente', texto: 'Espumante gelado dentro da hidro. Peçam pelo #9.', requisitos: ['hidromassagem'] },
-  { id: 'c105', nivel: 'medio', texto: 'Dez minutos de sauna juntos, em silêncio.', requisitos: ['sauna'] },
-  { id: 'c106', nivel: 'quente', texto: 'Entrem na piscina sem roupa.', requisitos: ['piscina'] },
-  { id: 'c107', nivel: 'quente', texto: 'Usem a cadeira. Quem tirou a carta escolhe como.', requisitos: ['cadeira_erotica'] },
-  { id: 'c108', nivel: 'quente', texto: 'Três minutos de dança no pole para quem tirou a carta.', requisitos: ['pole_dance'] },
-  { id: 'c109', nivel: 'medio', texto: 'Olhem para o espelho do teto e digam o que estão vendo.', requisitos: ['espelho_teto'] },
-  { id: 'c110', nivel: 'leve', texto: 'Cada um escolhe uma música no Bluetooth para o outro.', requisitos: ['som_bluetooth'] },
-  { id: 'c111', nivel: 'medio', texto: 'Deixem a luz na cor que combina com o clima de agora.', requisitos: ['luz_rgb'] },
-  { id: 'c112', nivel: 'leve', texto: 'Abram o frigobar e brindem ao que trouxe vocês aqui.', requisitos: ['frigobar'] },
-  { id: 'c113', nivel: 'quente', texto: 'Banheira, luz baixa e nada de pressa.', requisitos: ['banheira', 'luz_rgb'] },
+  // ── Suíte — dependem do recurso do quarto ─────────────────
+  { id: 'c038', nivel: 'leve', texto: 'Coloque a banheira para encher. Enquanto isso, um retira a roupa do outro de forma sensual.', requisitos: ['banheira'] },
+  { id: 'c039', nivel: 'leve', texto: 'Liguem os jatos e fiquem 5 minutos em silêncio, só relaxando.', requisitos: ['hidromassagem'] },
+  { id: 'c040', nivel: 'leve', texto: 'Peçam uma bebida gelada pelo #9 e brindem dentro da banheira.', requisitos: ['banheira'] },
+  { id: 'c041', nivel: 'leve', texto: 'Quinze minutos de sauna juntos. Celular fica de fora.', requisitos: ['sauna'] },
+  { id: 'c042', nivel: 'leve', texto: 'Entrem na banheira e disputem quem fica mais tempo sem rir.', requisitos: ['banheira'] },
+  { id: 'c043', nivel: 'leve', texto: 'Cada um escolhe uma música. As próximas duas rodadas têm trilha sonora.', requisitos: ['som_bluetooth'] },
+  { id: 'c044', nivel: 'medio', texto: 'Fiquem um minuto olhando o reflexo de vocês dois.', requisitos: ['espelho_teto'] },
+  { id: 'c045', nivel: 'medio', texto: 'Peguem algo gelado no frigobar e usem com criatividade.', requisitos: ['frigobar'] },
+  { id: 'c046', nivel: 'medio', texto: 'Escolham juntos um clipe na TV e imitem a coreografia.', requisitos: ['tv_smart'] },
+  { id: 'c047', nivel: 'picante', texto: 'Descubram juntos duas posições novas na cadeira.', requisitos: ['cadeira_erotica'] },
+  { id: 'c048', nivel: 'picante', texto: 'Um minuto de apresentação na barra. Do seu jeito, sem julgamento.', requisitos: ['pole_dance'] },
+  { id: 'c049', nivel: 'picante', texto: 'A próxima carta vocês cumprem dentro da banheira.', requisitos: ['banheira'] },
 ]
 
-/** Um item só passa se a suíte tiver TODOS os recursos exigidos. */
-export function atendeRequisitos(item, recursos = {}) {
-  const exigidos = item.requisitos ?? []
-  return exigidos.every((r) => recursos?.[r] === true)
-}
-
-export function filtrarPorRecursos(itens, recursos = {}) {
-  return itens.filter((item) => atendeRequisitos(item, recursos))
-}
+export { atendeRequisitos, filtrarPorRecursos }
 
 export function baralhoDaSuite(recursos, niveis = NIVEIS) {
   return filtrarPorRecursos(BARALHO, recursos).filter((c) => niveis.includes(c.nivel))

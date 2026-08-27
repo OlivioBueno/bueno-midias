@@ -19,3 +19,14 @@ export const RECURSOS = [
 ]
 
 export const CATEGORIAS = ['standard', 'luxo', 'premium', 'suite_master']
+
+// Compartilhado por baralho, instruções e sugestões: um item só passa se a
+// suíte tiver TODOS os recursos exigidos. Lista vazia = aparece sempre.
+export function atendeRequisitos(item, recursos = {}) {
+  const exigidos = item.requisitos ?? []
+  return exigidos.every((r) => recursos?.[r] === true)
+}
+
+export function filtrarPorRecursos(itens, recursos = {}) {
+  return itens.filter((item) => atendeRequisitos(item, recursos))
+}

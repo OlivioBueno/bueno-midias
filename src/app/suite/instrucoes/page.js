@@ -1,15 +1,50 @@
 'use client'
 
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { BookOpen } from 'lucide-react'
+import { BookOpen, ChevronDown } from 'lucide-react'
 import { useSuite } from '../ContextoSuite'
 import { Carregando, CabecalhoSuite, BarraMenu, Pagina } from '../componentes'
+import { instrucoesDaSuite } from '@/lib/suite/instrucoes'
 
-// F2 entra na fase 2 (depende dos textos que o cliente vai escrever).
-// A aba já existe para o menu não ter link quebrado na demonstração.
+function agruparPorCategoria(itens) {
+  const grupos = []
+  for (const item of itens) {
+    let grupo = grupos.find((g) => g.categoria === item.categoria)
+    if (!grupo) {
+      grupo = { categoria: item.categoria, itens: [] }
+      grupos.push(grupo)
+    }
+    grupo.itens.push(item)
+  }
+  return grupos
+}
+
+function Item({ item }) {
+  const [aberto, setAberto] = useState(false)
+  return (
+    <li className="rounded-xl border border-slate-800 bg-slate-900/60">
+      <button
+        onClick={() => setAberto((a) => !a)}
+        className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3 text-left"
+        aria-expanded={aberto}
+      >
+        <span className="text-base font-medium text-slate-100">{item.titulo}</span>
+        <ChevronDown
+          className={`h-5 w-5 shrink-0 text-slate-500 transition-transform ${aberto ? 'rotate-180' : ''}`}
+          aria-hidden
+        />
+      </button>
+      {aberto && <p className="px-4 pb-4 text-base leading-relaxed text-slate-300">{item.texto}</p>}
+    </li>
+  )
+}
+
 export default function Instrucoes() {
   const router = useRouter()
-  const { suite, carregando } = useSuite()
+  const { suite, recursos, carregando } = useSuite()
+
+  const grupos = useMemo(() => agruparPorCategoria(instrucoesDaSuite(recursos)), [recursos])
 
   if (carregando) return <Carregando />
   if (!suite) {
@@ -30,13 +65,27 @@ export default function Instrucoes() {
           </p>
         </div>
 
-        <div className="flex min-h-[40dvh] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-8 text-center">
-          <BookOpen className="h-8 w-8 text-slate-600" aria-hidden />
-          <p className="text-base text-slate-300">As instruções chegam em breve.</p>
-          <p className="text-sm text-slate-500">
-            Enquanto isso, a recepção resolve tudo pelo #9.
-          </p>
-        </div>
+        {grupos.length === 0 ? (
+          <div className="flex min-h-[30dvh] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-8 text-center">
+            <BookOpen className="h-8 w-8 text-slate-600" aria-hidden />
+            <p className="text-base text-slate-300">Nenhuma instrução para esta suíte ainda.</p>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {grupos.map((grupo) => (
+              <section key={grupo.categoria}>
+                <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-500">
+                  {grupo.categoria}
+                </h2>
+                <ul className="space-y-2">
+                  {grupo.itens.map((item) => (
+                    <Item key={item.id} item={item} />
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
       </Pagina>
       <BarraMenu />
     </>

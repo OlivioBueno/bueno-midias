@@ -17,7 +17,7 @@ import { baralhoDaSuite, NIVEIS } from '@/lib/suite/baralho'
 const ROTULO_NIVEL = {
   leve: { texto: 'Leve', cor: 'text-sky-300 border-sky-900 bg-sky-950/50' },
   medio: { texto: 'Médio', cor: 'text-amber-300 border-amber-900 bg-amber-950/50' },
-  quente: { texto: 'Quente', cor: 'text-rose-300 border-rose-900 bg-rose-950/50' },
+  picante: { texto: 'Picante', cor: 'text-rose-300 border-rose-900 bg-rose-950/50' },
 }
 
 export default function Jogar() {
