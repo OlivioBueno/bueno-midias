@@ -23,8 +23,8 @@ const JOGOS = {
   cartoes: {
     icone: '🔥',
     nome: 'Cartões de Proximidade',
-    descricao: 'Revelem um cartão por vez',
-    regras: 'A temperatura sobe conforme vocês avançam',
+    descricao: 'Cartas de conexão, verdade, ação e desafio',
+    regras: 'Escolham o nível: Leve, Médio ou Picante',
   },
   pares: {
     icone: '💕',
@@ -105,39 +105,63 @@ const PERGUNTAS = {
   ],
 }
 
-const CARTOES = [
-  { temp: 1, emoji: '💙', texto: 'Sussurre um segredo no meu ouvido' },
-  { temp: 1, emoji: '💙', texto: 'Segure minha mão por 2 minutos, em silêncio' },
-  { temp: 1, emoji: '💙', texto: 'Abrace-me e respirem juntos por 1 minuto' },
-  { temp: 2, emoji: '🧡', texto: 'Abraço frontal por 1 minuto inteiro' },
-  { temp: 2, emoji: '🧡', texto: 'Beijo no queixo ou no pescoço' },
-  { temp: 2, emoji: '🧡', texto: 'Massagem nas costas por 3 minutos' },
-  { temp: 2, emoji: '🧡', texto: 'Beije meus olhos fechados lentamente' },
-  { temp: 2, emoji: '🧡', texto: 'Toque meu rosto com as duas mãos e me olhe nos olhos' },
-  { temp: 2, emoji: '🧡', texto: 'Beije minha testa, meu nariz e minha boca, devagar' },
-  { temp: 2, emoji: '🛁', texto: 'Entrem na banheira juntos — exploração sensual na água' },
-  { temp: 2, emoji: '💧', texto: 'Passem água quente pelo corpo um do outro, lentamente' },
-  { temp: 3, emoji: '❤️', texto: 'Beijo apaixonado com língua por 1 minuto' },
-  { temp: 3, emoji: '❤️', texto: 'Tire a camisa/blusa e me abrace assim' },
-  { temp: 3, emoji: '❤️', texto: 'Beije meu pescoço inteiro' },
-  { temp: 3, emoji: '❤️', texto: 'Massagem sensual com óleo ou loção no corpo todo' },
-  { temp: 3, emoji: '❤️', texto: 'Beije meus seios/peito e me toque sensualmente' },
-  { temp: 3, emoji: '❤️', texto: 'Me toque entre as pernas por 2 minutos' },
-  { temp: 3, emoji: '❤️', texto: 'Tire toda a roupa de cima e me abrace corpo a corpo' },
-  { temp: 3, emoji: '🛁', texto: 'Banho de espuma sensual — se lavem mutuamente' },
-  { temp: 3, emoji: '💦', texto: 'Na banheira, nus — beijos e abraços dentro da água' },
-  { temp: 3, emoji: '🛁', texto: 'Toquem-se sob a água da banheira por 5 minutos' },
-  { temp: 4, emoji: '🔥', texto: 'Tirem toda a roupa e fiquem abraçados, pele com pele' },
-  { temp: 4, emoji: '🔥', texto: 'Faça sexo oral comigo' },
-  { temp: 4, emoji: '🔥', texto: 'Me possua da forma que desejar' },
-  { temp: 4, emoji: '🔥', texto: 'Deixe eu te tocar do jeito que eu quiser' },
-  { temp: 4, emoji: '🔥', texto: 'Sexo intenso, sem pressa e sem limite de tempo' },
-  { temp: 4, emoji: '🔥', texto: 'Toquem-se mutuamente até chegar ao limite' },
-  { temp: 4, emoji: '🔥', texto: 'Realize agora o seu maior desejo do momento' },
-  { temp: 4, emoji: '💧', texto: 'Sexo oral dentro ou na beira da banheira' },
-  { temp: 4, emoji: '🛁', texto: 'Sexo na banheira com água quente' },
-  { temp: 4, emoji: '💦', texto: 'Se toquem mutuamente dentro da banheira' },
-  { temp: 4, emoji: '🛁', texto: 'Experimentem posições diferentes dentro da água' },
+// ─────────────────────────────────────────────────────────────
+// Catálogo revisado e aprovado pelo cliente (Viva). Mesmo conteúdo do
+// baralho de src/lib/suite/baralho.js, mas só as 35 cartas genéricas —
+// as 12 que dependem de recurso da suíte (banheira, sauna etc.) ficam
+// de fora aqui porque este jogo não sabe em qual quarto o casal está.
+//
+// Duas pendências do cliente ainda em aberto (mesmas do /suite):
+//   - C017: pediu para esclarecer se "lugar mais inusitado" é lugar do
+//     corpo ou lugar físico.
+//   - C034 vs C026: o cliente comentou "essa não repetiu?" sem decidir
+//     se quer remover uma das duas.
+// ─────────────────────────────────────────────────────────────
+
+const ROTULO_NIVEL_CARTAS = {
+  leve: { texto: 'Leve', cor: 'bg-sky-600' },
+  medio: { texto: 'Médio', cor: 'bg-amber-600' },
+  picante: { texto: 'Picante', cor: 'bg-rose-600' },
+}
+
+const CARTAS_JOGO = [
+  { id: 'c001', nivel: 'leve', texto: 'Olhem nos olhos um do outro por 30 segundos, sem falar nada.' },
+  { id: 'c002', nivel: 'leve', texto: 'Diga três coisas que você achou irresistível na outra pessoa hoje.' },
+  { id: 'c003', nivel: 'leve', texto: 'Conte qual foi o momento exato em que você percebeu que estava a fim.' },
+  { id: 'c004', nivel: 'leve', texto: 'Descreva o primeiro beijo de vocês com o máximo de detalhes que conseguir lembrar.' },
+  { id: 'c005', nivel: 'leve', texto: 'Diga uma coisa que você sempre pensou e nunca elogiou em voz alta.' },
+  { id: 'c006', nivel: 'leve', texto: 'Cada um conta a melhor lembrança que tem do último mês juntos.' },
+  { id: 'c007', nivel: 'leve', texto: 'Qual foi a coisa mais corajosa que você já fez por alguém?' },
+  { id: 'c008', nivel: 'leve', texto: 'Se pudesse repetir um dia da vida de vocês dois, qual seria?' },
+  { id: 'c009', nivel: 'leve', texto: 'Qual mania da outra pessoa você acha graça mas nunca admitiu?' },
+  { id: 'c010', nivel: 'leve', texto: 'Massagem nos ombros por 3 minutos. Sem pressa.' },
+  { id: 'c011', nivel: 'leve', texto: 'Escolha uma música que lembra vocês dois e coloque para tocar agora.' },
+  { id: 'c012', nivel: 'leve', texto: 'Façam um brinde. Cada um diz um motivo para comemorar hoje.' },
+  { id: 'c014', nivel: 'leve', texto: 'Fiquem 2 minutos sem falar. Só se comuniquem por gestos e olhares.' },
+  { id: 'c015', nivel: 'medio', texto: 'Sussurre no ouvido da outra pessoa algo que você gostaria que acontecesse depois.' },
+  { id: 'c016', nivel: 'medio', texto: 'Descreva em voz alta o que mais te atrai no corpo da outra pessoa.' },
+  // TODO (pendência do cliente): confirmar se é "lugar do corpo" ou lugar físico antes de publicar.
+  { id: 'c017', nivel: 'medio', texto: 'Qual foi o lugar mais inusitado em que você já quis beijar alguém?' },
+  { id: 'c018', nivel: 'medio', texto: 'Conte uma fantasia sua que a outra pessoa ainda não conhece.' },
+  { id: 'c019', nivel: 'medio', texto: 'O que a outra pessoa faz que te desmonta na hora?' },
+  { id: 'c020', nivel: 'medio', texto: 'Beije a outra pessoa em três lugares diferentes. Sem repetir.' },
+  { id: 'c021', nivel: 'medio', texto: 'Dancem uma música lenta, bem colados, até ela acabar.' },
+  { id: 'c022', nivel: 'medio', texto: 'Massagem nas costas com creme ou óleo por 3 minutos.' },
+  { id: 'c023', nivel: 'medio', texto: 'Escolha uma peça de roupa para a outra pessoa tirar.' },
+  { id: 'c024', nivel: 'medio', texto: 'Beije lentamente onde a outra pessoa apontar.' },
+  { id: 'c025', nivel: 'medio', texto: 'Fiquem 1 minuto sem poder encostar um no outro. Só olhar.' },
+  // TODO (pendência do cliente): possível duplicidade com C034 — cliente comentou "essa não repetiu?" sem decidir.
+  { id: 'c026', nivel: 'medio', texto: 'Vendem os olhos da outra pessoa e conduzam ela pelo quarto por 2 minutos.' },
+  { id: 'c028', nivel: 'picante', texto: 'Uma peça de roupa a menos. Para os dois.' },
+  { id: 'c029', nivel: 'picante', texto: 'Beijo demorado, contando até 30 mentalmente. Sem interromper.' },
+  { id: 'c030', nivel: 'picante', texto: 'Cinco minutos de preliminares. Sem pressa e sem pular etapas.' },
+  { id: 'c031', nivel: 'picante', texto: 'Diga em voz alta o que você quer que aconteça a seguir.' },
+  { id: 'c032', nivel: 'picante', texto: 'Quem tirou a carta comanda. A outra pessoa obedece pelos próximos 3 minutos.' },
+  { id: 'c033', nivel: 'picante', texto: 'Troquem o comando. Quem estava no controle passa a obedecer.' },
+  { id: 'c034', nivel: 'picante', texto: 'Deixe a outra pessoa te guiar de olhos fechados por 2 minutos.' },
+  { id: 'c035', nivel: 'picante', texto: 'Escolham juntos uma fantasia para realizar ainda hoje.' },
+  { id: 'c036', nivel: 'picante', texto: 'O que você sempre quis pedir e nunca teve coragem?' },
+  { id: 'c037', nivel: 'picante', texto: 'Qual foi a vez mais marcante de vocês dois? Conte do seu ponto de vista.' },
 ]
 
 const DESAFIOS_PARES = [
@@ -369,64 +393,86 @@ function JogoVerdadeOuDesafio() {
 // ─────────────────────────────────────────────────────────────
 
 function JogoCartoes({ aoVoltar }) {
-  const [indice, setIndice] = useState(null)
+  const [niveis, setNiveis] = useState(['leve', 'medio', 'picante'])
+  const [cartaAtual, setCartaAtual] = useState(null)
 
-  if (indice === null) {
-    return (
-      <div>
-        <Titulo icone="🔥" nome="Cartões de Proximidade" subtitulo="Revelem um cartão por vez" />
-        <div className="rounded-2xl bg-slate-800/80 p-10 text-center">
-          <p className="mb-8 text-lg text-slate-400">Vocês estão prontos?</p>
-          <Botao onClick={() => setIndice(0)} className="px-12 py-6 text-xl">
-            Revelar o primeiro cartão →
-          </Botao>
-        </div>
-      </div>
-    )
+  const baralho = CARTAS_JOGO.filter((c) => niveis.includes(c.nivel))
+
+  function alternarNivel(nivel) {
+    setNiveis((atual) => {
+      const novo = atual.includes(nivel) ? atual.filter((n) => n !== nivel) : [...atual, nivel]
+      return novo.length ? novo : atual // pelo menos um nível ligado
+    })
   }
 
-  const cartao = CARTOES[indice]
-  const ultimo = indice === CARTOES.length - 1
+  function tirarCarta() {
+    if (baralho.length === 0) return
+    let proxima = baralho[Math.floor(Math.random() * baralho.length)]
+    if (baralho.length > 1) {
+      while (proxima.id === cartaAtual?.id) {
+        proxima = baralho[Math.floor(Math.random() * baralho.length)]
+      }
+    }
+    setCartaAtual(proxima)
+  }
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between text-sm">
-        <span className="font-semibold text-rose-300">
-          Cartão {indice + 1} de {CARTOES.length}
-        </span>
-        <div className="h-1.5 w-40 overflow-hidden rounded-full bg-slate-700">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-rose-500 to-pink-500 transition-all duration-300"
-            style={{ width: `${((indice + 1) / CARTOES.length) * 100}%` }}
-          />
-        </div>
+      <Titulo icone="🔥" nome="Cartões de Proximidade" subtitulo="Escolham o nível e revelem uma carta por vez" />
+
+      <div className="mb-6 flex flex-wrap justify-center gap-2">
+        {['leve', 'medio', 'picante'].map((nivel) => {
+          const ativo = niveis.includes(nivel)
+          return (
+            <button
+              key={nivel}
+              onClick={() => alternarNivel(nivel)}
+              className={`rounded-full px-5 py-2 text-sm font-bold transition-colors ${
+                ativo ? `${ROTULO_NIVEL_CARTAS[nivel].cor} text-white` : 'bg-slate-800 text-slate-500'
+              }`}
+            >
+              {ROTULO_NIVEL_CARTAS[nivel].texto}
+            </button>
+          )
+        })}
       </div>
 
-      <div className="mb-8 flex min-h-[16rem] flex-col justify-center rounded-2xl border-4 border-rose-400 bg-gradient-to-br from-rose-600 to-rose-800 p-10 text-center shadow-2xl">
-        <div className="mb-6 text-6xl">{cartao.emoji}</div>
-        <p className="text-2xl font-bold leading-relaxed text-white">{cartao.texto}</p>
-        <div className="mt-8">
-          <span className="inline-block rounded-full bg-white/20 px-4 py-2 text-sm text-rose-50">
-            Temperatura: {'🔥'.repeat(cartao.temp)}
-          </span>
+      {baralho.length === 0 ? (
+        <div className="mb-8 rounded-2xl bg-slate-800/80 p-10 text-center text-slate-400">
+          Nenhuma carta neste nível. Ative outro ali em cima.
         </div>
-      </div>
+      ) : (
+        <div className="mb-8 flex min-h-[16rem] flex-col justify-center rounded-2xl border-4 border-rose-400 bg-gradient-to-br from-rose-600 to-rose-800 p-10 text-center shadow-2xl">
+          {cartaAtual ? (
+            <>
+              <span className="mx-auto mb-6 inline-block rounded-full bg-white/20 px-4 py-1 text-xs font-bold uppercase tracking-wider text-rose-50">
+                {ROTULO_NIVEL_CARTAS[cartaAtual.nivel].texto}
+              </span>
+              <p className="text-2xl font-bold leading-relaxed text-white">{cartaAtual.texto}</p>
+            </>
+          ) : (
+            <p className="text-lg text-rose-100">
+              {baralho.length} cartas escolhidas. Tirem a primeira quando quiserem.
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="flex gap-4">
-        {indice > 0 && (
-          <Botao variante="neutro" onClick={() => setIndice(indice - 1)} className="flex-1">
-            ← Anterior
+        {baralho.length > 0 && (
+          <Botao onClick={tirarCarta} className="flex-1">
+            {cartaAtual ? 'Próxima carta →' : 'Revelar o primeiro cartão →'}
           </Botao>
         )}
-        {ultimo ? (
-          <Botao variante="sucesso" onClick={aoVoltar} className="flex-1">
-            ✅ Voltar ao menu
-          </Botao>
-        ) : (
-          <Botao onClick={() => setIndice(indice + 1)} className="flex-1">
-            Próximo →
-          </Botao>
-        )}
+      </div>
+
+      <div className="mt-4 text-center">
+        <button
+          onClick={aoVoltar}
+          className="text-sm text-rose-300 underline underline-offset-4 hover:text-rose-100"
+        >
+          ← Voltar ao menu
+        </button>
       </div>
     </div>
   )
