@@ -10,7 +10,7 @@ export const PADROES = {
   convite_google: 'false',
   google_review_url: '',
   politica_url: '',
-  versao_app: '1.1.0',
+  versao_app: '1.2.0',
 }
 
 // Chaves que o app do hóspede pode conhecer. O resto (url e secret do

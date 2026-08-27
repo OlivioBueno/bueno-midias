@@ -82,6 +82,24 @@ export const BARALHO = [
   { id: 'c047', nivel: 'picante', texto: 'Descubram juntos duas posições novas na cadeira.', requisitos: ['cadeira_erotica'] },
   { id: 'c048', nivel: 'picante', texto: 'Um minuto de apresentação na barra. Do seu jeito, sem julgamento.', requisitos: ['pole_dance'] },
   { id: 'c049', nivel: 'picante', texto: 'A próxima carta vocês cumprem dentro da banheira.', requisitos: ['banheira'] },
+
+  // ── Cartas dinâmicas — condicionadas ao diferencial da suíte ──
+  // Nível é uma decisão nossa (o cliente não especificou): TV entra em
+  // "médio" por ser só um estímulo visual; a de garagem entra em
+  // "picante" por descrever um ato sexual explícito.
+  {
+    id: 'c050',
+    nivel: 'medio',
+    texto: 'Coloquem a TV num canal erótico e assistam por 5 minutos. Peguem uma ideia e reproduzam agora.',
+    requisitos: ['tv_erotica'],
+  },
+  {
+    id: 'c051',
+    nivel: 'picante',
+    texto:
+      'Vieram de carro? Vão até ele agora: um de vocês faz sexo oral no outro por 3 minutos ali dentro, depois voltem para a suíte.',
+    requisitos: ['garagem_privativa'],
+  },
 ]
 
 export { atendeRequisitos, filtrarPorRecursos }

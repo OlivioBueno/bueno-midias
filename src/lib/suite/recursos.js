@@ -11,6 +11,7 @@ export const RECURSOS = [
   { chave: 'pole_dance', rotulo: 'Pole dance' },
   { chave: 'espelho_teto', rotulo: 'Espelho no teto' },
   { chave: 'tv_smart', rotulo: 'TV smart' },
+  { chave: 'tv_erotica', rotulo: 'TV com canais eróticos' },
   { chave: 'tablet', rotulo: 'Tablet' },
   { chave: 'som_bluetooth', rotulo: 'Som Bluetooth' },
   { chave: 'luz_rgb', rotulo: 'Luz RGB' },
@@ -18,7 +19,17 @@ export const RECURSOS = [
   { chave: 'garagem_privativa', rotulo: 'Garagem privativa' },
 ]
 
-export const CATEGORIAS = ['standard', 'luxo', 'premium', 'suite_master']
+// Tipos reais das 40 suítes do Viva (tabela de suítes do cliente).
+export const CATEGORIAS = [
+  'suite',
+  'suite_luxo',
+  'suite_senior',
+  'suite_viva',
+  'suite_viva_hidro',
+  'suite_viva_super_luxo',
+  'suite_viva_lounge',
+  'suite_viva_spa',
+]
 
 // Compartilhado por baralho, instruções e sugestões: um item só passa se a
 // suíte tiver TODOS os recursos exigidos. Lista vazia = aparece sempre.
