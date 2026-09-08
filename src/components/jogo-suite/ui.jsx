@@ -57,12 +57,13 @@ export function Cabecalho({ suite, onTrocarSuite, onVoltarMenu }) {
             <button
               type="button"
               onClick={onVoltarMenu}
-              aria-label="Voltar ao menu"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white"
+              aria-label="Trocar de jogo (voltar ao menu)"
+              className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-rose-700/70 bg-rose-950/40 px-3 text-sm font-semibold text-rose-100 hover:border-rose-400 hover:bg-rose-900/50"
             >
-              <span aria-hidden className="text-2xl leading-none">
+              <span aria-hidden className="text-lg leading-none">
                 ‹
               </span>
+              Trocar jogo
             </button>
           )}
           <div className="min-w-0">

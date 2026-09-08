@@ -76,7 +76,7 @@ export default function MolduraJogo({
             trocar suíte
           </button>
           <button type="button" onClick={onVoltarMenu} className={atalho}>
-            voltar ao menu
+            trocar jogo
           </button>
         </div>
 
