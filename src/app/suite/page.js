@@ -2,33 +2,35 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Gamepad2, BookOpen, Martini, Star, Search, AlertCircle } from 'lucide-react'
+import { Gamepad2, BookOpen, Martini, Star, AlertCircle } from 'lucide-react'
 import { useSuite } from './ContextoSuite'
 import { Carregando, CabecalhoSuite, BarraMenu, Pagina } from './componentes'
+import { SUITES_LOCAIS } from '@/lib/suite/suites-locais'
 
 // ─────────────────────────────────────────────────────────────
 // Entrada do app (F1).
 //
 // Com ?suite=12 na URL (o QR da parede) o seletor nem aparece.
-// Sem o parâmetro, cai no seletor manual com busca por número.
+// Sem o parâmetro, cai na lista de suítes para o hóspede tocar —
+// sem campo de busca, porque é mais fácil errar dígito do que achar
+// o próprio número numa lista curta.
+//
+// Se a API não responder (Supabase sem configurar) ou vier vazia, cai
+// na lista local das 40 suítes do briefing — o hóspede nunca vê a tela
+// em branco.
 // ─────────────────────────────────────────────────────────────
 
 function Seletor() {
   const { trocarSuite, erro } = useSuite()
   const [suites, setSuites] = useState(null)
-  const [busca, setBusca] = useState('')
   const [enviando, setEnviando] = useState(null)
 
   useEffect(() => {
     fetch('/api/suite/suites')
       .then((r) => (r.ok ? r.json() : { suites: [] }))
-      .then((d) => setSuites(d.suites ?? []))
-      .catch(() => setSuites([]))
+      .then((d) => setSuites(d.suites?.length ? d.suites : SUITES_LOCAIS))
+      .catch(() => setSuites(SUITES_LOCAIS))
   }, [])
-
-  const filtradas = (suites ?? []).filter((s) =>
-    `${s.numero} ${s.nome ?? ''}`.toLowerCase().includes(busca.trim().toLowerCase())
-  )
 
   return (
     <main className="mx-auto flex min-h-[100dvh] max-w-lg flex-col px-5 py-10">
@@ -47,29 +49,15 @@ function Seletor() {
         </div>
       )}
 
-      <div className="relative mb-4">
-        <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" aria-hidden />
-        <input
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          inputMode="numeric"
-          placeholder="Buscar pelo número"
-          aria-label="Buscar suíte pelo número"
-          className="min-h-[52px] w-full rounded-xl border border-slate-800 bg-slate-900 pl-12 pr-4 text-base text-white placeholder:text-slate-500 focus:border-amber-500 focus:outline-none"
-        />
-      </div>
-
       {suites === null ? (
         <Carregando texto="Buscando as suítes..." />
-      ) : filtradas.length === 0 ? (
+      ) : suites.length === 0 ? (
         <p className="py-10 text-center text-base text-slate-500">
-          {suites.length === 0
-            ? 'Nenhuma suíte cadastrada ainda. Fale com a recepção.'
-            : 'Nenhuma suíte com esse número.'}
+          Nenhuma suíte cadastrada ainda. Fale com a recepção.
         </p>
       ) : (
         <ul className="grid grid-cols-2 gap-3">
-          {filtradas.map((s) => (
+          {suites.map((s) => (
             <li key={s.id}>
               <button
                 onClick={async () => {

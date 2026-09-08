@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import { suiteLocal } from '@/lib/suite/suites-locais'
 
 // ─────────────────────────────────────────────────────────────
 // Estado da sessão do hóspede (F1).
@@ -59,6 +60,13 @@ export function ProvedorSuite({ children }) {
     try {
       const r = await fetch(`/api/suite/suites?numero=${encodeURIComponent(numero)}`)
       if (!r.ok) {
+        // Sem banco (503) ou suíte não cadastrada: tenta a lista local do briefing.
+        const local = suiteLocal(numero)
+        if (local) {
+          setSuite(local)
+          gravar({ numero: local.numero })
+          return local
+        }
         apagar()
         setSuite(null)
         setErro(r.status === 404 ? `Não encontramos a suíte ${numero}.` : 'Falha ao carregar.')
@@ -69,6 +77,12 @@ export function ProvedorSuite({ children }) {
       gravar({ numero: encontrada.numero })
       return encontrada
     } catch {
+      const local = suiteLocal(numero)
+      if (local) {
+        setSuite(local)
+        gravar({ numero: local.numero })
+        return local
+      }
       setErro('Sem conexão. Tente de novo em instantes.')
       return null
     }

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Shuffle, Info, Martini } from 'lucide-react'
+import { Shuffle, Info, Martini, Dice5, Heart, Sparkles } from 'lucide-react'
 import { useSuite } from '../ContextoSuite'
 import { Carregando, CabecalhoSuite, BarraMenu, Pagina, Botao } from '../componentes'
 import { baralhoDaSuite, NIVEIS } from '@/lib/suite/baralho'
@@ -20,8 +20,43 @@ import { sugestoesDaSuite, sortearSugestao } from '@/lib/suite/sugestoes'
 // consumo.
 // ─────────────────────────────────────────────────────────────
 
-const CARTAS_ENTRE_SUGESTOES = 3
+const JOGADAS_ANTES_DA_SUGESTAO = 3
+const CHANCE_DE_SUGESTAO = 0.35
 const CARTAS_POR_ESCALADA = 10
+
+const MODOS = [
+  { id: 'cartas', titulo: 'Baralho de cartas', desc: 'Desafios e perguntas para entrar no clima.', Icone: Shuffle },
+  { id: 'dado', titulo: 'Dado erótico', desc: 'Role o dado e descubra quem faz o quê.', Icone: Dice5 },
+  { id: 'verdade', titulo: 'Verdade ou desejo', desc: 'Escolham entre uma pergunta ou um pedido.', Icone: Heart },
+  { id: 'sorte', titulo: 'Roleta do clima', desc: 'Uma ação rápida para mudar o ritmo.', Icone: Sparkles },
+]
+
+const JOGADAS_RAPIDAS = {
+  dado: [
+    'Quem tirar o maior número escolhe onde receber um beijo.',
+    'O número sorteado é a quantidade de segundos de um beijo lento.',
+    'Quem tirou o menor número faz uma massagem por 2 minutos.',
+    'Cada um rola: a diferença entre os números vira tempo de carinho.',
+    'O número sorteado indica quantos elogios sinceros devem ser trocados.',
+    'Escolham juntos uma carta do baralho para cumprir agora.',
+  ],
+  verdade: [
+    'Verdade: conte uma fantasia que ainda não compartilhou.',
+    'Desejo: peça algo que gostaria de receber agora.',
+    'Verdade: qual toque da outra pessoa mais te arrepia?',
+    'Desejo: escolha uma música e dancem bem juntos.',
+    'Verdade: o que você quer repetir hoje?',
+    'Desejo: conduza a outra pessoa por um minuto, sem falar.',
+  ],
+  sorte: [
+    'Beijo demorado. Quem interromper primeiro faz uma massagem.',
+    'Um minuto olhando nos olhos, sem falar.',
+    'Escolham uma peça de roupa para tirar, de comum acordo.',
+    'Troquem um elogio que nunca disseram em voz alta.',
+    'Abracem-se por 30 segundos antes da próxima rodada.',
+    'Quem começou a rodada escolhe o próximo desafio.',
+  ],
+}
 
 const ROTULO_NIVEL = {
   leve: { texto: 'Leve', cor: 'text-sky-300 border-sky-900 bg-sky-950/50' },
@@ -32,10 +67,13 @@ const ROTULO_NIVEL = {
 export default function Jogar() {
   const router = useRouter()
   const { suite, recursos, carregando, jogadas, registrarJogada } = useSuite()
+  const [modo, setModo] = useState(null)
   const [nivelInicial, setNivelInicial] = useState(null)
   const [cartasReais, setCartasReais] = useState(0)
   const [carta, setCarta] = useState(null)
   const [sugestao, setSugestao] = useState(null)
+  const [resultado, setResultado] = useState(null)
+  const [jogadasDesdeSugestao, setJogadasDesdeSugestao] = useState(0)
 
   const nivelAtual = nivelInicial
     ? NIVEIS[
@@ -60,45 +98,99 @@ export default function Jogar() {
     setCartasReais(0)
     setCarta(null)
     setSugestao(null)
+    setResultado(null)
+    setJogadasDesdeSugestao(0)
   }
 
   function trocarNivel() {
     setNivelInicial(null)
     setCarta(null)
     setSugestao(null)
+    setResultado(null)
   }
 
-  function revelarCarta(baralhoAtual, cartaAnterior) {
-    if (baralhoAtual.length === 0) return
+  function escolherModo(novoModo) {
+    setModo(novoModo)
+    setNivelInicial(null)
+    setCarta(null)
+    setSugestao(null)
+    setResultado(null)
+    setJogadasDesdeSugestao(0)
+  }
+
+  function sortearCarta(baralhoAtual, cartaAnterior) {
+    if (baralhoAtual.length === 0) return null
     let proxima = baralhoAtual[Math.floor(Math.random() * baralhoAtual.length)]
     if (baralhoAtual.length > 1) {
       while (proxima.id === cartaAnterior?.id) {
         proxima = baralhoAtual[Math.floor(Math.random() * baralhoAtual.length)]
       }
     }
-    setCarta(proxima)
-    setCartasReais((n) => n + 1)
+    return proxima
+  }
+
+  function registrarJogadaComResultado(novoResultado) {
+    const novaContagem = jogadasDesdeSugestao + 1
     registrarJogada()
+    setSugestao(null)
+
+    if (novaContagem >= JOGADAS_ANTES_DA_SUGESTAO && Math.random() < CHANCE_DE_SUGESTAO && sugestoesDisponiveis.length > 0) {
+      setSugestao(sortearSugestao(sugestoesDisponiveis, sugestao?.id))
+      setResultado(null)
+      setJogadasDesdeSugestao(0)
+      return true
+    }
+
+    setJogadasDesdeSugestao(novaContagem)
+    setResultado(novoResultado)
+    return false
   }
 
   function tirarCarta() {
-    // Continuar depois de uma sugestão sempre revela a próxima carta na hora.
-    if (sugestao) {
-      setSugestao(null)
-      revelarCarta(baralho, carta)
-      return
+    const proxima = sortearCarta(baralho, carta)
+    if (!proxima) return
+    const exibiuSugestao = registrarJogadaComResultado(proxima)
+    if (!exibiuSugestao) {
+      setCarta(proxima)
+      setCartasReais((n) => n + 1)
     }
-
-    // A cada 3 cartas reais, a próxima ação mostra uma sugestão em vez de carta.
-    if (carta && cartasReais > 0 && cartasReais % CARTAS_ENTRE_SUGESTOES === 0 && sugestoesDisponiveis.length > 0) {
-      setSugestao(sortearSugestao(sugestoesDisponiveis, sugestao?.id))
-      return
-    }
-
-    revelarCarta(baralho, carta)
   }
 
-  if (!nivelInicial) {
+  function jogarModoRapido() {
+    const opcoes = JOGADAS_RAPIDAS[modo]
+    registrarJogadaComResultado(opcoes[Math.floor(Math.random() * opcoes.length)])
+  }
+
+  if (!modo) {
+    return (
+      <>
+        <CabecalhoSuite />
+        <Pagina>
+          <h1 className="text-2xl font-bold text-white">Escolham um jogo</h1>
+          <p className="mt-1 text-base text-slate-400">Quatro jeitos de começar, no ritmo de vocês.</p>
+          <div className="mt-6 grid gap-3">
+            {MODOS.map(({ id, titulo, desc, Icone }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => escolherModo(id)}
+                className="flex min-h-[84px] w-full items-center gap-4 rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 to-slate-950 px-5 text-left transition-colors hover:border-rose-600"
+              >
+                <Icone className="h-7 w-7 shrink-0 text-rose-300" aria-hidden />
+                <span>
+                  <span className="block text-lg font-semibold text-white">{titulo}</span>
+                  <span className="block text-sm text-slate-400">{desc}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </Pagina>
+        <BarraMenu />
+      </>
+    )
+  }
+
+  if (modo === 'cartas' && !nivelInicial) {
     return (
       <>
         <CabecalhoSuite />
@@ -118,6 +210,44 @@ export default function Jogar() {
               </button>
             ))}
           </div>
+        </Pagina>
+        <BarraMenu />
+      </>
+    )
+  }
+
+  if (modo !== 'cartas') {
+    return (
+      <>
+        <CabecalhoSuite />
+        <Pagina>
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <span className="rounded-full border border-rose-800 bg-rose-950/60 px-4 py-1 text-sm font-semibold text-rose-200">
+              {MODOS.find((item) => item.id === modo)?.titulo}
+            </span>
+            <button onClick={() => setModo(null)} className="text-sm text-slate-500 underline underline-offset-4 hover:text-slate-300">
+              trocar jogo
+            </button>
+          </div>
+
+          {sugestao ? (
+            <div className="flex min-h-[280px] flex-col justify-center rounded-2xl border border-amber-900/60 bg-gradient-to-b from-amber-950/40 to-slate-950 p-8 text-center">
+              <Martini className="mx-auto mb-4 h-8 w-8 text-amber-400" aria-hidden />
+              <span className="mx-auto mb-3 rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-amber-300">Sugestão da casa</span>
+              <p className="text-xl font-semibold leading-relaxed text-white">{sugestao.texto}</p>
+              <p className="mt-3 text-sm text-slate-500">Peça pelo ramal 9</p>
+            </div>
+          ) : (
+            <div className="flex min-h-[280px] flex-col justify-center rounded-2xl border border-rose-800/60 bg-gradient-to-b from-rose-950/50 to-slate-950 p-8 text-center">
+              {resultado ? <p className="text-2xl font-semibold leading-relaxed text-white">{resultado}</p> : <p className="text-xl text-slate-300">Prontos para a primeira rodada?</p>}
+            </div>
+          )}
+
+          <Botao onClick={jogarModoRapido} className="mt-6 flex w-full items-center justify-center gap-2">
+            <Shuffle className="h-5 w-5" aria-hidden />
+            {sugestao ? 'Continuar jogo' : 'Jogar agora'}
+          </Botao>
+          <p className="mt-4 text-center text-xs text-slate-600">{jogadas} jogada{jogadas === 1 ? '' : 's'} nesta sessão</p>
         </Pagina>
         <BarraMenu />
       </>
