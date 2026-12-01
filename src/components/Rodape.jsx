@@ -57,7 +57,10 @@ export default function Rodape() {
       <div className="border-t border-dark-600">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-gray-500 text-sm">© {anoAtual} Bueno Mídias. Todos os direitos reservados.</p>
+            <div className="text-center md:text-left">
+              <p className="text-gray-500 text-sm">OLIVIO CASALOTTI BUENO 4281183890 · CNPJ 45.270.467/0001-90</p>
+              <p className="text-gray-500 text-sm">© {anoAtual} Bueno Mídias. Todos os direitos reservados.</p>
+            </div>
             <motion.button onClick={voltarAoTopo} className="flex items-center space-x-2 text-gray-400 hover:text-cyber-primary transition-colors" whileHover={{ y: -2 }}>
               <span className="text-sm">Voltar ao topo</span><ArrowUp size={16} />
             </motion.button>

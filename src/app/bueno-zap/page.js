@@ -256,7 +256,7 @@ export default function BuenoZap() {
 
       <footer>
         <div className={styles.wrap}>
-          <span>© 2026 Bueno Mídias · Bueno Zap</span>
+          <span>OLIVIO CASALOTTI BUENO 4281183890 · CNPJ 45.270.467/0001-90<br />© 2026 Bueno Mídias · Bueno Zap</span>
           <span><a href="https://buenomidias.com.br">buenomidias.com.br</a></span>
         </div>
       </footer>
